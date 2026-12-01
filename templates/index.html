@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sensor Telemetry Dashboard</title>
+    <style>
+        body { font-family: monospace; background: #0f172a; color: #f8fafc; padding: 2rem; margin: 0; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .card { background: #1e293b; padding: 1.5rem; border-radius: 8px; border: 1px solid #334155; }
+        .title { color: #94a3b8; font-size: 0.85rem; margin-bottom: 0.5rem; }
+        .value { font-size: 1.8rem; font-weight: bold; }
+        .alert { color: #ef4444; }
+        .ok { color: #22c55e; }
+    </style>
+</head>
+<body>
+    <h1>Sensor Telemetry</h1>
+    <p>Status: <span id="last_updated">Wachten op data...</span></p>
+
+    <div class="grid">
+        <div class="card">
+            <div class="title">Temperatuur (BME280)</div>
+            <div class="value"><span id="temperature">--</span> °C</div>
+        </div>
+        <div class="card">
+            <div class="title">Luchtvochtigheid (BME280)</div>
+            <div class="value"><span id="humidity">--</span> %</div>
+        </div>
+        <div class="card">
+            <div class="title">MQ-9 Gas Sensor</div>
+            <div class="value"><span id="gas_adc">--</span> ADC</div>
+            <small><span id="gas_voltage">--</span> V</small>
+        </div>
+        <div class="card">
+            <div class="title">Gas Drempel (DO)</div>
+            <div class="value" id="gas_alarm">--</div>
+        </div>
+        <div class="card">
+            <div class="title">NEO-6M GPS</div>
+            <div class="value" id="gps_fix">--</div>
+            <small>Lat: <span id="latitude">--</span> | Lon: <span id="longitude">--</span></small>
+        </div>
+    </div>
+
+    <script>
+        async function updateTelemetry() {
+            try {
+                const res = await fetch('/api/data');
+                const data = await res.json();
+                
+                document.getElementById('temperature').textContent = data.temperature;
+                document.getElementById('humidity').textContent = data.humidity;
+                document.getElementById('gas_adc').textContent = data.gas_adc;
+                document.getElementById('gas_voltage').textContent = data.gas_voltage;
+                document.getElementById('latitude').textContent = data.latitude;
+                document.getElementById('longitude').textContent = data.longitude;
+                document.getElementById('last_updated').textContent = data.last_updated;
+
+                const gasElem = document.getElementById('gas_alarm');
+                gasElem.textContent = data.gas_alarm ? "ALARM" : "Normaal";
+                gasElem.className = data.gas_alarm ? "value alert" : "value ok";
+
+                const gpsElem = document.getElementById('gps_fix');
+                gpsElem.textContent = data.gps_fix ? "Fix OK" : "Geen Fix";
+                gpsElem.className = data.gps_fix ? "value ok" : "value alert";
+            } catch (err) {
+                console.error("Fout bij ophalen van sensordata:", err);
+            }
+        }
+        setInterval(updateTelemetry, 2000);
+        updateTelemetry();
+    </script>
+</body>
+</html>
