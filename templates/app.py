@@ -14,7 +14,7 @@ app = Flask(__name__)
 MQTT_BROKER = "eu1.cloud.thethings.network"
 MQTT_PORT = 1883
 MQTT_USER = "softwet@ttn"
-MQTT_PASS = os.environ.get("MQTT_PASS", "")
+MQTT_PASS = "NNSXS.5X2TMX4LA5KHOVST6A5QWB43XL2DTQI2YOPFM5Y.YIOLXXVUR7KNDTNWNDXAA2ZAHR35JYOJ4R56EGV7TTRCRPVGIRFA"
 MQTT_TOPIC = "v3/+/devices/+/up"
 
 # Safety thresholds
